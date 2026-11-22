@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lumina Photo Editor - Lightroom Pro Web</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google Fonts Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Lightroom Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-badge">Lu</div>
+      <div class="brand-title">Lumina <span>LIGHTROOM PRO</span></div>
+    </div>
+
+    <!-- Center Quick Tools -->
+    <div class="header-center-tools">
+      <button class="btn-icon" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      </button>
+      <button class="btn-icon" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+      </button>
+      <div class="header-divider"></div>
+      <button class="btn-icon" id="splitCompareBtn" title="Split Before/After Comparison">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+      </button>
+      <button class="btn-icon" id="holdCompareBtn" title="Hold to Compare Original (\)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <div class="header-divider"></div>
+      <button class="btn-icon" id="resetBtn" title="Reset All Adjustments">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+
+    <!-- Header Actions (Open / Export) -->
+    <div class="header-actions">
+      <input type="file" id="fileInput" accept="image/*" style="display: none;">
+      <button class="btn btn-secondary" id="openFileBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Open</span>
+      </button>
+      <button class="btn btn-primary" id="exportModalOpenBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body Workspace -->
+  <main class="app-body">
+
+    <!-- Left Tool Rail -->
+    <aside class="left-rail">
+      <button class="rail-tool-btn active" id="railEditBtn" title="Edit Controls">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Edit</span>
+      </button>
+      <button class="rail-tool-btn" id="railCropBtn" title="Crop & Geometry (C)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>
+        <span>Crop</span>
+      </button>
+      <button class="rail-tool-btn" id="railBlurBtn" title="Background Blur / Bokeh">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+        <span>Blur</span>
+      </button>
+      <button class="rail-tool-btn" id="railLightBtn" title="Light Adjustments">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span>Light</span>
+      </button>
+      <button class="rail-tool-btn" id="railColorBtn" title="Color & Grading">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a10 10 0 0 1 0-20z" fill="currentColor"/></svg>
+        <span>Color</span>
+      </button>
+      <button class="rail-tool-btn" id="railPresetsBtn" title="Presets Gallery">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Presets</span>
+      </button>
+    </aside>
+
+    <!-- Canvas Central Viewport -->
+    <div class="canvas-viewport" id="canvasViewport">
+
+      <!-- Drag & Drop / Initial Welcome Screen -->
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="upload-card">
+          <div class="upload-icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div class="upload-title">Drop your image here</div>
+          <div class="upload-subtitle">High-fidelity RAW & JPG editing, background blur bokeh, intelligent auto-enhancement and professional color grading completely in your browser.</div>
+          <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Select Photo from Computer</button>
+
+          <div class="sample-photos-row">
+            <span style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: 600;">Or try sample photo</span>
+            <div class="sample-pills">
+              <button class="sample-pill-btn" data-sample="portrait">
+                <span>👤</span> Studio Portrait (Blur test)
+              </button>
+              <button class="sample-pill-btn" data-sample="landscape">
+                <span>🌄</span> Sunset Mountain (HDR test)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Interactive Image Canvas Container -->
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="mainCanvas"></canvas>
+
+        <!-- Split View Divider -->
+        <div class="split-divider-line" id="splitDivider" style="display: none;">
+          <div class="split-handle-knob">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/></svg>
+          </div>
+        </div>
+        <div class="split-label before" id="splitLabelBefore" style="display: none;">Original</div>
+        <div class="split-label after" id="splitLabelAfter" style="display: none;">Edited</div>
+
+        <!-- Interactive Crop Overlay -->
+        <div class="crop-overlay" id="cropOverlay" style="display: none;">
+          <div class="crop-box" id="cropBox">
+            <div class="crop-grid">
+              <div class="crop-grid-line-v1"></div>
+              <div class="crop-grid-line-v2"></div>
+              <div class="crop-grid-line-h1"></div>
+              <div class="crop-grid-line-h2"></div>
+            </div>
+            <div class="crop-handle tl" data-handle="tl"></div>
+            <div class="crop-handle tm" data-handle="tm"></div>
+            <div class="crop-handle tr" data-handle="tr"></div>
+            <div class="crop-handle ml" data-handle="ml"></div>
+            <div class="crop-handle mr" data-handle="mr"></div>
+            <div class="crop-handle bl" data-handle="bl"></div>
+            <div class="crop-handle bm" data-handle="bm"></div>
+            <div class="crop-handle br" data-handle="br"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Canvas Tools (Zoom / Fit) -->
+      <div class="canvas-floating-toolbar">
+        <button class="btn-icon" id="zoomOutBtn" title="Zoom Out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <span class="zoom-level-badge" id="zoomLevelBadge">100%</span>
+        <button class="btn-icon" id="zoomInBtn" title="Zoom In">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <div class="header-divider" style="height: 14px;"></div>
+        <button class="btn-icon" id="zoomFitBtn" title="Fit to Screen (0)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Right Inspector / Editing Panel -->
+    <aside class="inspector-sidebar" id="inspectorSidebar">
+
+      <!-- Real-Time RGB & Luma Histogram -->
+      <div class="histogram-section">
+        <div class="histogram-header">
+          <div class="histogram-meta">
+            <span>RGB HISTOGRAM</span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button class="histogram-clip-btn" id="shadowClipIndicator" title="Shadow clipping warning">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 2 22 22 22"/></svg>
+            </button>
+            <button class="histogram-clip-btn" id="highlightClipIndicator" title="Highlight clipping warning">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 2 22 22 22"/></svg>
+            </button>
+          </div>
+        </div>
+        <canvas id="histogramCanvas" width="308" height="90"></canvas>
+        <div class="histogram-channels-legend">
+          <span style="color: #ef4444;">RED</span>
+          <span style="color: #22c55e;">GREEN</span>
+          <span style="color: #3b82f6;">BLUE</span>
+          <span style="color: #f1f5f9;">LUMA</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs: Edit vs Presets -->
+      <div class="inspector-tabs-nav">
+        <button class="inspector-tab-btn active" id="tabEditBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>Adjust</span>
+        </button>
+        <button class="inspector-tab-btn" id="tabPresetsBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Presets</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Edit Tools Area -->
+      <div class="inspector-scroll-area">
+
+        <!-- VIEW 1: ADJUSTMENTS -->
+        <div class="inspector-view active" id="viewEdit">
+
+          <!-- 1. AI Auto Enhancer Quick Card -->
+          <div style="padding: 16px 16px 0 16px;">
+            <div class="enhance-card">
+              <div class="enhance-card-top">
+                <div class="enhance-card-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>Smart Enhancer</span>
+                </div>
+                <button class="accordion-reset-btn" id="autoWbBtn" title="Auto White Balance">Auto WB</button>
+              </div>
+              <button class="enhance-btn" id="autoEnhanceBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span>Auto-Enhance Photo</span>
+              </button>
+              <div class="control-item" style="margin-bottom: 0;">
+                <div class="control-header">
+                  <span class="control-label">Enhance Strength</span>
+                  <span class="control-value" id="val-autoEnhance">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-autoEnhance" min="0" max="100" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Background Blur (Lens Blur) Accordion -->
+          <div class="accordion-group open" id="blurAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                </div>
+                <span class="accordion-title">Background Blur / Bokeh</span>
+              </div>
+              <div class="accordion-right-tools">
+                <label class="toggle-switch" title="Enable/Disable Blur">
+                  <input type="checkbox" id="blurEnableToggle">
+                  <span class="toggle-slider"></span>
+                </label>
+                <div class="accordion-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-content">
+
+              <!-- Blur Mode Selector -->
+              <div class="blur-mode-selector">
+                <button class="blur-mode-btn active" data-mode="ai">
+                  <span>🤖</span> AI Subject
+                </button>
+                <button class="blur-mode-btn" data-mode="radial">
+                  <span>🎯</span> Portrait Bokeh
+                </button>
+                <button class="blur-mode-btn" data-mode="linear">
+                  <span>📏</span> Tilt-Shift
+                </button>
+                <button class="blur-mode-btn" data-mode="brush">
+                  <span>🖌️</span> Brush Mask
+                </button>
+              </div>
+
+              <!-- Blur Amount -->
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Blur Radius</span>
+                  <span class="control-value" id="val-blurRadius">25px</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-blurRadius" min="0" max="80" value="25">
+                </div>
+              </div>
+
+              <!-- Edge Feather -->
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Edge Feather</span>
+                  <span class="control-value" id="val-feather">20px</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-feather" min="0" max="60" value="20">
+                </div>
+              </div>
+
+              <!-- Bokeh Highlight Boost -->
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Bokeh Specular Boost</span>
+                  <span class="control-value" id="val-bokehBoost">35%</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-bokehBoost" min="0" max="100" value="35">
+                </div>
+              </div>
+
+              <!-- Invert Mask Toggle -->
+              <div class="toggle-switch-row">
+                <span class="toggle-switch-label">Invert Mask (Blur Subject)</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="blurInvertToggle">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <!-- Show Mask Ruby Red Overlay Toggle -->
+              <div class="toggle-switch-row" style="border-bottom: none; margin-bottom: 0;">
+                <span class="toggle-switch-label">Show Mask Overlay (Key: O)</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="blurShowMaskToggle">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 3. Light & Exposure Accordion -->
+          <div class="accordion-group open" id="lightAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                </div>
+                <span class="accordion-title">Light</span>
+              </div>
+              <div class="accordion-right-tools">
+                <button class="accordion-reset-btn" data-section="light">Reset</button>
+                <div class="accordion-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-content">
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Exposure</span>
+                  <span class="control-value" id="val-exposure">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-exposure" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Contrast</span>
+                  <span class="control-value" id="val-contrast">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-contrast" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Highlights</span>
+                  <span class="control-value" id="val-highlights">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-highlights" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Shadows</span>
+                  <span class="control-value" id="val-shadows">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-shadows" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Whites</span>
+                  <span class="control-value" id="val-whites">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-whites" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Blacks</span>
+                  <span class="control-value" id="val-blacks">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-blacks" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Brightness</span>
+                  <span class="control-value" id="val-brightness">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-brightness" min="-100" max="100" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Color & White Balance Accordion -->
+          <div class="accordion-group open" id="colorAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a10 10 0 0 1 0-20z"/></svg>
+                </div>
+                <span class="accordion-title">Color</span>
+              </div>
+              <div class="accordion-right-tools">
+                <button class="accordion-reset-btn" data-section="color">Reset</button>
+                <div class="accordion-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-content">
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Temperature</span>
+                  <span class="control-value" id="val-temp">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range range-temp" id="slider-temp" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Tint</span>
+                  <span class="control-value" id="val-tint">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range range-tint" id="slider-tint" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Vibrance</span>
+                  <span class="control-value" id="val-vibrance">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-vibrance" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Saturation</span>
+                  <span class="control-value" id="val-saturation">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-saturation" min="-100" max="100" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Split Toning / Color Grading Accordion -->
+          <div class="accordion-group" id="gradingAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                </div>
+                <span class="accordion-title">Color Grading</span>
+              </div>
+              <div class="accordion-right-tools">
+                <button class="accordion-reset-btn" data-section="grading">Reset</button>
+                <div class="accordion-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-content">
+              <!-- Shadows Color -->
+              <div class="split-toning-box">
+                <div class="split-toning-title">
+                  <span style="color: #38bdf8;">●</span> Shadows Tone
+                </div>
+                <div class="control-item">
+                  <div class="control-header">
+                    <span class="control-label">Hue</span>
+                    <span class="control-value" id="val-shadowsHue">210°</span>
+                  </div>
+                  <div class="slider-container">
+                    <input type="range" class="custom-range" id="slider-shadowsHue" min="0" max="360" value="210" style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important;">
+                  </div>
+                </div>
+                <div class="control-item">
+                  <div class="control-header">
+                    <span class="control-label">Saturation</span>
+                    <span class="control-value" id="val-shadowsSat">0</span>
+                  </div>
+                  <div class="slider-container">
+                    <input type="range" class="custom-range" id="slider-shadowsSat" min="0" max="100" value="0">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Highlights Color -->
+              <div class="split-toning-box">
+                <div class="split-toning-title">
+                  <span style="color: #f59e0b;">●</span> Highlights Tone
+                </div>
+                <div class="control-item">
+                  <div class="control-header">
+                    <span class="control-label">Hue</span>
+                    <span class="control-value" id="val-highlightsHue">40°</span>
+                  </div>
+                  <div class="slider-container">
+                    <input type="range" class="custom-range" id="slider-highlightsHue" min="0" max="360" value="40" style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important;">
+                  </div>
+                </div>
+                <div class="control-item">
+                  <div class="control-header">
+                    <span class="control-label">Saturation</span>
+                    <span class="control-value" id="val-highlightsSat">0</span>
+                  </div>
+                  <div class="slider-container">
+                    <input type="range" class="custom-range" id="slider-highlightsSat" min="0" max="100" value="0">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Balance -->
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Toning Balance</span>
+                  <span class="control-value" id="val-splitBalance">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-splitBalance" min="-100" max="100" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Crop & Geometry Accordion -->
+          <div class="accordion-group" id="cropAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>
+                </div>
+                <span class="accordion-title">Crop & Geometry</span>
+              </div>
+              <div class="accordion-chevron">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="accordion-content">
+
+              <!-- Aspect Ratios -->
+              <div style="font-size: 11px; font-weight: 600; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase;">Aspect Ratio</div>
+              <div class="aspect-ratio-grid">
+                <button class="aspect-btn active" data-aspect="free">Free</button>
+                <button class="aspect-btn" data-aspect="original">Original</button>
+                <button class="aspect-btn" data-aspect="1:1">1:1</button>
+                <button class="aspect-btn" data-aspect="4:3">4:3</button>
+                <button class="aspect-btn" data-aspect="3:2">3:2</button>
+                <button class="aspect-btn" data-aspect="16:9">16:9</button>
+                <button class="aspect-btn" data-aspect="9:16">9:16</button>
+                <button class="aspect-btn" data-aspect="5:4">5:4</button>
+              </div>
+
+              <!-- Straighten Angle -->
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Straighten</span>
+                  <span class="control-value" id="val-straighten">0°</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-straighten" min="-45" max="45" value="0">
+                </div>
+              </div>
+
+              <!-- Transform Buttons (Rotate & Flip) -->
+              <div class="transform-buttons-row">
+                <button class="transform-btn" id="rotateCcwBtn" title="Rotate 90° CCW">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>90° Left</span>
+                </button>
+                <button class="transform-btn" id="rotateCwBtn" title="Rotate 90° CW">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  <span>90° Right</span>
+                </button>
+              </div>
+
+              <div class="transform-buttons-row" style="margin-bottom: 0;">
+                <button class="transform-btn" id="flipHBtn" title="Flip Horizontal">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+                  <span>Flip H</span>
+                </button>
+                <button class="transform-btn" id="flipVBtn" title="Flip Vertical">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+                  <span>Flip V</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 7. Effects & Details Accordion -->
+          <div class="accordion-group" id="effectsAccordion">
+            <div class="accordion-header">
+              <div class="accordion-title-wrapper">
+                <div class="accordion-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <span class="accordion-title">Effects & Detail</span>
+              </div>
+              <div class="accordion-right-tools">
+                <button class="accordion-reset-btn" data-section="effects">Reset</button>
+                <div class="accordion-chevron">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-content">
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Clarity</span>
+                  <span class="control-value" id="val-clarity">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-clarity" min="0" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Dehaze</span>
+                  <span class="control-value" id="val-dehaze">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-dehaze" min="0" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Vignette</span>
+                  <span class="control-value" id="val-vignette">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-vignette" min="-100" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Sharpening</span>
+                  <span class="control-value" id="val-sharpen">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-sharpen" min="0" max="100" value="0">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <div class="control-header">
+                  <span class="control-label">Film Grain</span>
+                  <span class="control-value" id="val-grain">0</span>
+                </div>
+                <div class="slider-container">
+                  <input type="range" class="custom-range" id="slider-grain" min="0" max="100" value="0">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- VIEW 2: PRESETS GALLERY -->
+        <div class="inspector-view" id="viewPresets">
+          <div class="presets-grid" id="presetsGrid">
+            <!-- Dynamically populated from presets.js -->
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-bar">
+    <button class="mobile-nav-btn" data-target="crop">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>
+      <span>Crop</span>
+    </button>
+    <button class="mobile-nav-btn active" data-target="light">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      <span>Light</span>
+    </button>
+    <button class="mobile-nav-btn" data-target="color">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a10 10 0 0 1 0-20z"/></svg>
+      <span>Color</span>
+    </button>
+    <button class="mobile-nav-btn" data-target="blur">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+      <span>Blur</span>
+    </button>
+    <button class="mobile-nav-btn" data-target="effects">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Effects</span>
+    </button>
+    <button class="mobile-nav-btn" data-target="presets">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Presets</span>
+    </button>
+  </nav>
+
+  <!-- Export Dialog Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Export Image</div>
+        <button class="modal-close-btn" id="exportModalCloseBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- File Format Selector -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; display: block;">File Format</label>
+          <div class="format-selector-grid">
+            <button class="format-option-btn active" data-format="jpeg">JPEG</button>
+            <button class="format-option-btn" data-format="jpg">JPG</button>
+            <button class="format-option-btn" data-format="png">PNG</button>
+            <button class="format-option-btn" data-format="webp">WEBP</button>
+            <button class="format-option-btn" data-format="pdf" style="grid-column: span 4; margin-top: 4px;">PDF Document</button>
+          </div>
+        </div>
+
+        <!-- File Quality (for JPEG / WEBP) -->
+        <div id="exportQualitySection">
+          <div class="control-header">
+            <span class="control-label" style="font-weight: 600;">Image Quality</span>
+            <span class="control-value" id="exportQualityVal">92%</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" class="custom-range" id="exportQualitySlider" min="0.1" max="1.0" step="0.01" value="0.92">
+          </div>
+        </div>
+
+        <!-- Resolution Scaling -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; display: block;">Resolution Scale</label>
+          <div style="display: flex; gap: 6px;">
+            <button class="aspect-btn scale-option-btn active" data-scale="1.0" style="flex: 1;">100% (Original)</button>
+            <button class="aspect-btn scale-option-btn" data-scale="0.75" style="flex: 1;">75%</button>
+            <button class="aspect-btn scale-option-btn" data-scale="0.5" style="flex: 1;">50%</button>
+            <button class="aspect-btn scale-option-btn" data-scale="2.0" style="flex: 1;">200% (2x)</button>
+          </div>
+        </div>
+
+        <!-- Filename Input -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; display: block;">Filename</label>
+          <input type="text" id="exportFilenameInput" value="lumina-edit" style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); padding: 9px 12px; border-radius: var(--radius-sm); color: #fff; font-size: 13px; font-family: var(--font-sans); outline: none;">
+        </div>
+
+        <!-- Estimated Size preview -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #0c0d11; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+          <span style="font-size: 12px; color: var(--text-muted);">Estimated File Size:</span>
+          <span style="font-size: 13px; font-family: var(--font-mono); font-weight: 700; color: var(--accent);" id="exportEstimatedSize">~1.2 MB</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="exportCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="exportDownloadBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download File</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
